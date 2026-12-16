@@ -4,7 +4,7 @@
 
 This example shows how to use Django 5 on PythonAnywhere
 
-Last updated: 09-12-2026
+Last updated: 16-12-2026
 
 ## Demo at PythonAnywhere
 
