@@ -1,10 +1,9 @@
 
-
 # Python + Django + MySQL + Models + PythonAnywhere
 
-This example shows how to use Django 5 on PythonAnywhere
+This example demonstrates how to build and deploy a Django 5 web application using PythonAnywhere, MySQL, SQLite, Django Models and the Django Admin Backend.
 
-Last updated: 23-12-2026
+**Last updated:** 23-12-2026
 
 ## Demo at PythonAnywhere
 
@@ -12,267 +11,407 @@ https://persteen.pythonanywhere.com/
 
 ## Installing
 
-- Download Python from the official website [Python](https://python.org/)
-- Make sure that you have installed Python by the command in Powershell: "python --version"
-- Download the Python extension for Visual Studio Code which automatically include the Pylance extionsion
-- Download / fork this Django Starter Website from my GitHub
-- Create the virtual environment ".venv" for the Django Web App by Powershell or by VS Code
-- Virtual Environment by VS Code: "View - Command Palette - Python Create Environment"
+- Download Python from the official website: https://python.org/
+- Verify your Python installation in PowerShell:
 
-## Install with Python commands by Powershell locally at Windows 10
+      python --version
 
-- python -m venv .venv
+- Install the Python extension for Visual Studio Code. This also provides Pylance.
+- Download or fork this Django Starter Website from GitHub.
+- Create a virtual environment named `.venv` for local development.
+- In VS Code, you can create a virtual environment using: View → Command Palette → Python: Create Environment.
 
-- cd .venv
+## Install locally using Python commands in Windows 10 PowerShell
 
-- Scripts/activate
+Create a virtual environment:
 
-- Copy requirements.txt to .venv
+    python -m venv .venv
 
-- (.venv) pip install -r requirements.txt
+Activate the virtual environment:
 
-- (.venv) pip freeze > requirements.txt
+    .venv\Scripts\activate
 
-- (.venv) cd ../
+Install the required packages:
 
-- (.venv) python manage.py runserver
+    pip install -r requirements.txt
 
-## Install with Python commands by the Bash Console at PythonAnywhere
+Update requirements.txt if you have installed or changed packages:
 
-- mkvirtualenv --python=python3.12 myvirtualenv
+    pip freeze > requirements.txt
 
-- Copy requirements.txt to .myvirtualenv
+Start the Django development server:
 
-- $ workon myvirtualenv
+    python manage.py runserver
 
-- (.myvirtualenv) pip install whitenoise=6.11.0
+Your Django application is now available at:
 
-- (.myvirtualenv) pip install PyMySQL=1.1.2
+http://127.0.0.1:8000/
 
-- (.myvirtualenv) pip install python-dotenv=0.20.0
+## Install using Python commands in the PythonAnywhere Bash Console
 
-- (.myvirtualenv) pip install Django=5.1.11
+Create a virtual environment:
 
-- (.myvirtualenv) cd ../
+    mkvirtualenv --python=python3.12 myvirtualenv
 
-When starting the Django Website from the Virtual Enviroment (.venv) you will notice that Django 5.1.11 will start. Otherwise you can use the Global Django if you have one installed by running:
+Activate it:
 
-- python manage.py runserver
+    workon myvirtualenv
+
+Install the required packages:
+
+    pip install -r requirements.txt
+
+Alternatively, install the packages individually:
+
+    pip install whitenoise==6.11.0
+    pip install PyMySQL==1.1.2
+    pip install python-dotenv==1.0.1
+    pip install Django==5.1.11
+
+Navigate to your Django project directory:
+
+    cd ~/mysite
+
+When using the virtual environment, Django 5.1.11 will be available.
+
+If you do not activate the virtual environment, PythonAnywhere may use its global Python and Django installations instead.
+
+**Important:** Make sure that the virtual environment configured under the PythonAnywhere Web tab is the same one you use in the Bash Console.
 
 ## How it Works
 
-Our Django application, `example` is configured as an installed application in `mysite/settings.py`:
+Our Django application, `example`, is configured as an installed application in `mysite/settings.py`:
 
-```bash
-# mysite/settings.py
-INSTALLED_APPS = [
-    # ...
-    'example',
-]
-```
+    INSTALLED_APPS = [
+        # ...
+        'example',
+    ]
 
 We allow all subdomains in `ALLOWED_HOSTS`, in addition to 127.0.0.1:
 
-```bash
-# mysite/settings.py
-ALLOWED_HOSTS = ['*']
-```
+    ALLOWED_HOSTS = ['*']
 
-The `wsgi` module must use a public variable named `app` to expose the WSGI application:
+For a production website, it is recommended to specify your actual domain instead of using a wildcard.
 
-```bash
-# mysite/wsgi.py
-app = get_wsgi_application()
-```
+The WSGI module must expose the Django application through a public variable named `app`:
 
-The corresponding `WSGI_APPLICATION` setting is configured to use the `app` variable from the `mysite.wsgi` module:
+    # mysite/wsgi.py
+    app = get_wsgi_application()
 
-```bash
-# mysite/settings.py
-WSGI_APPLICATION = 'mysite.wsgi.app'
-```
+The corresponding `WSGI_APPLICATION` setting uses the `app` variable from the `mysite.wsgi` module:
 
-This Django example uses the Web Server Gateway Interface (WSGI) with Django to enable handling requests on PythonAnywhere
+    # mysite/settings.py
+    WSGI_APPLICATION = 'mysite.wsgi.app'
 
-## Routing 
+This Django example uses the Web Server Gateway Interface (WSGI) to handle requests on PythonAnywhere.
 
-There are severals views in `example/views.py` which load HTML Django Templates `templates`:
+## Routing
 
-The views are exposed a URL through `example/urls.py`:
+There are several views in `example/views.py` which load HTML Django Templates from the `templates` directory.
 
-```bash
-# example/urls.py
-from django.urls import path
+The views are exposed through URLs in `example/urls.py`:
 
-from example.views import index
-from example.views import about
-from example.views import me
+    # example/urls.py
+    from django.urls import path
 
-urlpatterns = [
-    path('', index),
-    path('about', about),
-    path('me', me),
-]
-```
-Finally, it's made accessible to the Django server inside `mysite/urls.py`:
+    from example.views import index
+    from example.views import about
+    from example.views import me
 
-```bash
-# mysite/urls.py
-from django.urls import path, include
+    urlpatterns = [
+        path('', index),
+        path('about', about),
+        path('me', me),
+    ]
 
-urlpatterns = [
-    ...
-    path('', include('example.urls')),
-]
-```
+Finally, these URLs are made accessible to the Django server through `mysite/urls.py`:
+
+    # mysite/urls.py
+    from django.urls import path, include
+
+    urlpatterns = [
+        ...
+        path('', include('example.urls')),
+    ]
 
 ## Templates
 
-To use templates create the dir 'templates' at root level and put the HTML files there
+To use Django templates, create a directory named `templates` at the project root and put your HTML files there.
 
-There is only one Django App in the Project and the dir 'templates' can be at root level
+There is only one Django application in this project, so the `templates` directory can be located at the project root.
 
-Tell Django where to look for Templates by `example/settings.py`:
+Tell Django where to look for templates in `mysite/settings.py`.
 
-Find the section TEMPLATES = [] and add the dir of the Templates
+Find the `TEMPLATES = []` section and add the templates directory:
 
-'DIRS': [BASE_DIR / 'templates']
+    'DIRS': [BASE_DIR / 'templates'],
 
 ## Running Locally
 
-```bash
-python manage.py runserver
-```
-Your Django application is now available at `http://127.0.0.1:8000/`.
+Start the Django development server:
+
+    python manage.py runserver
+
+Your Django application is now available at:
+
+http://127.0.0.1:8000/
 
 ## The Admin Backend and Databases
 
-The Admin Backend is using a MySQL Database at PythonAnywhere for Production, but is able to use a SQLite for Production as well
+The Django Admin Backend uses a MySQL database on PythonAnywhere for production.
 
-To connect to the MySQL use "mysqlclient" installed at PythonAnywhere or install the Python package "pymysql" and the packages from the requirements.txt if you are using a virtual invironment at PythonAnywhere 
+The project can also be configured to use SQLite for local development.
 
-```bash
-pip install -r requirements.txt
-```
+### MySQL at PythonAnywhere
 
-If using "pymysql" take a look at the files needed for connecting to MySQL: `mysite/mysql_setup.py` and 
+To connect to MySQL, install the required Python package.
 
-`mysite/__init__.py`
+This project uses PyMySQL:
 
-Create a Super User for the Admin Backend in the MySQL or SQLite
+    pip install PyMySQL
 
-```bash
-python manage.py createsuperuser
-```
+If you use a virtual environment, make sure PyMySQL is included in `requirements.txt`.
 
-Make the Migration to the MySQL or SQLite 
+Take a look at these files for the MySQL configuration:
 
-```bash
-python manage.py makemigrations
-python manage.py migrate
-```
-You will need to do the Migration at first and when / if you will add, update or delete models.py which this Django Web App does not use
+- `mysite/mysql_setup.py`
+- `mysite/__init__.py`
+- `mysite/settings.py`
 
-For using a SQLite developing / locally make the config in the setting file `mysite/settings.py`
+The project loads MySQL database settings from a `.env` file using environment variables:
 
-Find the section DATABASES = {} and add support for SQLite and comment out the MySQL
+    DB_ENGINE
+    DB_NAME
+    DB_USER
+    DB_PASSWORD
+    DB_HOST
 
-## Static files for the Frontend
+The `.env` file must never be uploaded to a public GitHub repository. Add it to `.gitignore`.
 
-There is only one Django App in the Project and the dir 'static' and 'assets' can be created at root level
+### SQLite for Local Development
 
-Make sure that the Python package 'whitenoise' is installed from the requirements.txt if you are using a virtual invironment at PythonAnywhere
+For local development, you can configure SQLite in `mysite/settings.py`.
 
-Note: Make sure you have the line 'whitenoise.middleware.WhiteNoiseMiddleware' in the 
+Find the `DATABASES = {}` section and use:
 
-MIDDLEWARE = [] at the `mysite/settings.py` along with the other packages
+    DATABASES = {
+        'default': {
+            'ENGINE': 'django.db.backends.sqlite3',
+            'NAME': BASE_DIR / 'db.sqlite3',
+        }
+    }
 
-Finally, take a look at `mysite/settings.py`:
+Comment out or replace the MySQL configuration when using SQLite.
 
-Find where Django now looks for the static files
+### Creating a Django Superuser at PythonAnywhere
 
-STATIC_URL = 'static/'
+To create a superuser for the Django Admin Backend, use the **Bash Console**, not the MySQL Console.
 
-Where you put your static files in the dir 'static'
+Django automatically creates the user in the database configured in `mysite/settings.py` and handles password hashing.
 
-STATIC_ROOT = BASE_DIR/'static' 
+**Important:** If your MySQL settings are loaded from a `.env` file through the PythonAnywhere WSGI configuration, the environment variables are not automatically available in the Bash Console.
 
-## Additional directory from which to load static files if wanted
+You must load them before running Django management commands.
 
-The files in the dir 'asset' will be copied to the dir 'static' after running
+**Step 1. Start a Bash Console**
 
-```bash
-python manage.py collectstatic
-```
+Open a Bash Console in your PythonAnywhere account. Make sure you are using the virtual environment configured for your website.
 
-Note: The above command may not be needed as this Starter dont have a Django Admin backend
+**Step 2. Navigate to your Django project**
 
-## Check that Django is serving static files by URL
+    cd /home/yourusername/mysite
 
-Type the URL in your Browser after deployment to Vercel
+**Step 3. Load the environment variables**
 
-https:// your project at pythonanywhere/static/pso-django.jpg
+    export $(grep -v '^#' .env | xargs)
 
-or the URL when running locally
+This loads the variables from your `.env` file into the current Bash session.
 
-`http://127.0.0.1:8000/static/pso-django.jpg`
+Note: This command assumes your `.env` file contains simple KEY=value entries without shell-special characters or spaces requiring special handling.
 
-If everything is fine my photo will be displayed
+**Step 4. Verify the database configuration**
 
-The CSS files can be tested the same way like the .jpg above
+Run:
 
-Now you can use the images and CSS in your Templates
+    python manage.py shell -c "from django.conf import settings; print(settings.DATABASES['default']['ENGINE'])"
 
-## Running Locally and take a look at the Website
+The expected result when using MySQL is:
 
-```bash
-python manage.py runserver
-```
+    django.db.backends.mysql
 
-The Django application is now available at `http://127.0.0.1:8000`
+**Step 5. Create your superuser**
+
+    python manage.py createsuperuser
+
+Django will ask for:
+
+- Username
+- Email address
+- Password
+- Password confirmation
+
+Your superuser is now created in your configured MySQL database.
+
+You can access the Django Admin Backend at:
+
+    https://yourdomain.pythonanywhere.com/admin/
+
+**Important:** Remember to load the `.env` variables in the Bash Console before running Django management commands that require database access.
+
+For example:
+
+    python manage.py createsuperuser
+    python manage.py makemigrations
+    python manage.py migrate
+    python manage.py collectstatic
+
+You do not need to insert users manually into MySQL. Always use Django's `createsuperuser` command.
+
+### Django Migrations
+
+Create database migrations:
+
+    python manage.py makemigrations
+
+Apply migrations to MySQL or SQLite:
+
+    python manage.py migrate
+
+You must run migrations when setting up the project for the first time and whenever you add, update or delete Django models.
+
+## Static Files for the Frontend
+
+There is only one Django application in this project.
+
+The directories `static` and `assets` can be created at the project root.
+
+Make sure the Python package `whitenoise` is installed from `requirements.txt` if you are using a virtual environment on PythonAnywhere.
+
+Check that the following middleware is included in `MIDDLEWARE` in `mysite/settings.py`:
+
+    'whitenoise.middleware.WhiteNoiseMiddleware',
+
+Find the static file configuration in `mysite/settings.py`:
+
+    STATIC_URL = 'static/'
+
+The `static` directory contains the static files used by the application.
+
+Configure the static root:
+
+    STATIC_ROOT = BASE_DIR / 'static'
+
+## Additional Directory for Static Files
+
+If you want to use an additional directory for static files, you can configure the `assets` directory in `mysite/settings.py`:
+
+    STATICFILES_DIRS = [
+        BASE_DIR / 'assets',
+    ]
+
+The files in `assets` will be collected into the static root when running:
+
+    python manage.py collectstatic
+
+Note: `collectstatic` may not be necessary during local development, but it is normally required when deploying static files to PythonAnywhere.
+
+## Check That Django Is Serving Static Files
+
+After deployment, test an image using its URL:
+
+    https://yourdomain.pythonanywhere.com/static/pso-django.jpg
+
+Or when running locally:
+
+    http://127.0.0.1:8000/static/pso-django.jpg
+
+If everything is configured correctly, your photo should be displayed.
+
+CSS files can be tested in the same way.
+
+You can now use images and CSS in your Django templates.
 
 ## Deployment to PythonAnywhere
 
-Make sure that your static files are ready by running
+Before deployment, make sure your static files are ready.
 
-```bash
-python manage.py collectstatic
-```
+Run:
 
-Note: The above command may not be needed as this Starter dont have a Django Admin backend
+    python manage.py collectstatic
 
-Make sure to set Debug = False in the file `mysite/settings.py`
+Make sure `DEBUG = False` in `mysite/settings.py` for production.
 
-Copy your local files to PythonAnywhere
+Check that `ALLOWED_HOSTS` contains your actual PythonAnywhere domain.
+
+Copy your local project files to PythonAnywhere.
+
+On PythonAnywhere:
+
+1. Configure your virtual environment in the Web tab.
+2. Check your WSGI configuration file.
+3. Make sure your `.env` file is present in your project directory.
+4. Make sure the WSGI configuration loads the `.env` variables.
+5. Check your MySQL database configuration.
+6. Configure your static files in the Web tab.
+7. Reload your web application.
+
+Remember that the Bash Console does not automatically load the `.env` variables just because they are loaded in the WSGI configuration. Use the instructions in the section "Creating a Django Superuser at PythonAnywhere" when running management commands.
 
 ## Models
 
-Add the simple Model "Post" to be administrated by the Admin Backend and displayed by the Frontend.
+This example also demonstrates how to add a simple Django Model named `Post`, which can be administered through the Django Admin Backend and displayed on the frontend.
 
-- Create a file `example/models.py` with your new Model Post
+### Step 1. Create the Model
 
-- Make a regitration of your Model in `example/admin.py`
+Create a file named `example/models.py` and add your new `Post` model.
 
-- Create the View for handling the Posts `example/views.py`
+### Step 2. Register the Model
 
-- Add the view / template blog in `example/urls.py`
+Register your model in:
 
-- Create a Template for display the Posts `templates/blog.html`
+    example/admin.py
 
-- Create a folder with the path: `example/migrations` and run the command:
+This makes the model available in the Django Admin Backend.
 
-```bash
-python manage.py makemigrations example
-```
-Note: It is important to add the name of the app in the command `example` !!!
+### Step 3. Create the View
 
-This command will create a file for the migration of the Model to a Table in the SQLite or MySQL DB
+Create a view for handling posts in:
 
-- Now run the command: 
+    example/views.py
 
-```bash
-python manage.py migrate
-```
-This will create the Table Post in the DB and you are now ready for administrate the Posts by the Django Admin Backend
+### Step 4. Add the URL
 
-Happy use of Django :-)
+Add a view and URL for the blog in:
+
+    example/urls.py
+
+### Step 5. Create the Template
+
+Create a template for displaying posts:
+
+    templates/blog.html
+
+### Step 6. Create the Migration
+
+Make sure the `example/migrations` directory exists and contains an `__init__.py` file.
+
+Run:
+
+    python manage.py makemigrations example
+
+**Note:** It is important to specify the application name, `example`, in the command.
+
+This creates a migration file that describes the changes needed to create the database table for your new model.
+
+### Step 7. Apply the Migration
+
+Run:
+
+    python manage.py migrate
+
+This creates the `Post` table in your SQLite or MySQL database.
+
+You are now ready to administer your posts through the Django Admin Backend and display them on the frontend.
+
+## Happy Django Development! :-)
+
