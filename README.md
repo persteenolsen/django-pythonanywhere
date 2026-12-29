@@ -3,7 +3,7 @@
 
 This example demonstrates how to build and deploy a Django 5 web application using PythonAnywhere, MySQL, SQLite, Django Models and the Django Admin Backend.
 
-**Last updated:** 23-12-2026
+**Last updated:** 29-12-2026
 
 ## Demo at PythonAnywhere
 
